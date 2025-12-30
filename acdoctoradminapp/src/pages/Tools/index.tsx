@@ -505,13 +505,171 @@ const ToolManagement = () => {
 
 export default withComponentAuth(ToolManagement);
 
+// const ToolBagRequest = () => {
+//   const { SnackbarComponent, showSnackbar } = useSnackbar();
+//   const [requests, setRequests] = useState<IToolBagRequest[]>([]);
+//   const [loading, setLoading] = useState(false);
+//   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(
+//     null
+//   ); // ✅ For modal
+
+//   useEffect(() => {
+//     fetchRequests();
+//   }, []);
+
+//   const fetchRequests = async () => {
+//     try {
+//       setLoading(true);
+//       const response = await GetToolBagsRequests();
+//       setRequests(response);
+//     } catch (error: any) {
+//       console.error('Error fetching tool bag requests:', error);
+//       showSnackbar('Failed to load tool bag requests', 'error');
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
+//   const handleAssign = (id: string) => {
+//     setSelectedRequestId(id); // ✅ Open modal
+//   };
+
+//   const handleModalClose = () => {
+//     setSelectedRequestId(null); // ✅ Close modal
+//   };
+
+//   const handleModalSuccess = () => {
+//     fetchRequests(); // ✅ Refresh list
+//     handleModalClose();
+//   };
+//   return (
+//     <>
+//       {SnackbarComponent}
+//       <Paper
+//         sx={{
+//           flexGrow: 1,
+//           overflowY: 'auto',
+//           scrollbarWidth: 'none',
+//           p: 2,
+//           backgroundColor: 'background.default',
+//         }}
+//       >
+//         <Typography variant="h6" fontWeight="bold" mb={2}>
+//           Tool Bag Requests
+//         </Typography>
+//         {loading ? (
+//           Array.from({ length: 4 }).map((_, idx) => (
+//             <Box key={idx} mb={2}>
+//               <Skeleton
+//                 variant="rectangular"
+//                 height={100}
+//                 sx={{ borderRadius: 2 }}
+//               />
+//             </Box>
+//           ))
+//         ) : (
+//           <List disablePadding>
+//             {requests.map((req) => (
+//               <Paper
+//                 key={req._id}
+//                 sx={{
+//                   p: 2,
+//                   mb: 2,
+//                   borderRadius: 3,
+//                   border: '1px solid',
+//                   borderColor: 'divider',
+//                   boxShadow: '0 1px 5px rgba(0,0,0,0.08)',
+//                 }}
+//               >
+//                 <Grid container spacing={2}>
+//                   <Grid item xs={12} sm={9}>
+//                     <Typography variant="subtitle1" fontWeight="bold" mb={0.5}>
+//                       {req.technician?.name || 'Technician Name'}
+//                     </Typography>
+
+//                     <Box display="flex" gap={1} mb={1} flexWrap="wrap">
+//                       <Chip
+//                         label={`Status: ${req.status}`}
+//                         color="primary"
+//                         size="small"
+//                         variant="outlined"
+//                       />
+//                       <Chip
+//                         label={req.isAssigned ? 'Assigned' : 'Not Assigned'}
+//                         color={req.isAssigned ? 'success' : 'warning'}
+//                         size="small"
+//                         variant="outlined"
+//                       />
+//                       {req.assignedToolBag && (
+//                         <Chip
+//                           label={`Bag: ${req.assignedToolBag.name}`}
+//                           color="secondary"
+//                           size="small"
+//                           variant="outlined"
+//                         />
+//                       )}
+//                     </Box>
+
+//                     <Typography variant="caption" color="text.secondary">
+//                       Requested on {formatDateAndTime(req.createdAt)}
+//                     </Typography>
+//                   </Grid>
+
+//                   <Grid item xs={12} sm={3}>
+//                     <Box
+//                       display="flex"
+//                       justifyContent={{ xs: 'center', sm: 'flex-end' }}
+//                       alignItems="center"
+//                       height="100%"
+//                     >
+//                       {!req.isAssigned ? (
+//                         <Button
+//                           variant="contained"
+//                           size="small"
+//                           fullWidth={true}
+//                           sx={{ maxWidth: { xs: '100%', sm: 'auto' } }}
+//                           onClick={() => handleAssign(req._id)}
+//                         >
+//                           Assign
+//                         </Button>
+//                       ) : (
+//                         <Typography
+//                           variant="body2"
+//                           color="success.main"
+//                           textAlign={{ xs: 'center', sm: 'right' }}
+//                           width="100%"
+//                         >
+//                           ✔ Already Assigned
+//                         </Typography>
+//                       )}
+//                     </Box>
+//                   </Grid>
+//                 </Grid>
+//               </Paper>
+//             ))}
+//           </List>
+//         )}{' '}
+//         {/* ✅ Modal Component */}
+//         {selectedRequestId && (
+//           <AssignToolBagModal
+//             isOpen={Boolean(selectedRequestId)}
+//             onClose={handleModalClose}
+//             requestId={selectedRequestId}
+//             onReload={handleModalSuccess}
+//           />
+//         )}
+//       </Paper>
+//     </>
+//   );
+// };
+
 const ToolBagRequest = () => {
   const { SnackbarComponent, showSnackbar } = useSnackbar();
-  const [requests, setRequests] = useState<IToolBagRequest[]>([]);
+  const [requests, setRequests] = useState<IToolBagRequest[]>([]); // ✅ Default empty array
   const [loading, setLoading] = useState(false);
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(
     null
-  ); // ✅ For modal
+  );
 
   useEffect(() => {
     fetchRequests();
@@ -521,27 +679,31 @@ const ToolBagRequest = () => {
     try {
       setLoading(true);
       const response = await GetToolBagsRequests();
-      setRequests(response);
+      // ✅ Ensure response is always an array
+      setRequests(response || []);
     } catch (error: any) {
       console.error('Error fetching tool bag requests:', error);
       showSnackbar('Failed to load tool bag requests', 'error');
+      // ✅ Set empty array on error
+      setRequests([]);
     } finally {
       setLoading(false);
     }
   };
 
   const handleAssign = (id: string) => {
-    setSelectedRequestId(id); // ✅ Open modal
+    setSelectedRequestId(id);
   };
 
   const handleModalClose = () => {
-    setSelectedRequestId(null); // ✅ Close modal
+    setSelectedRequestId(null);
   };
 
   const handleModalSuccess = () => {
-    fetchRequests(); // ✅ Refresh list
+    fetchRequests();
     handleModalClose();
   };
+
   return (
     <>
       {SnackbarComponent}
@@ -569,7 +731,8 @@ const ToolBagRequest = () => {
           ))
         ) : (
           <List disablePadding>
-            {requests.map((req) => (
+            {/* ✅ Fixed: Add optional chaining */}
+            {requests?.map((req) => (
               <Paper
                 key={req._id}
                 sx={{
@@ -648,8 +811,7 @@ const ToolBagRequest = () => {
               </Paper>
             ))}
           </List>
-        )}{' '}
-        {/* ✅ Modal Component */}
+        )}
         {selectedRequestId && (
           <AssignToolBagModal
             isOpen={Boolean(selectedRequestId)}
@@ -662,6 +824,7 @@ const ToolBagRequest = () => {
     </>
   );
 };
+
 const ToolInventory = ({
   handleToolAdd,
   // handleRemoveFromToolList,

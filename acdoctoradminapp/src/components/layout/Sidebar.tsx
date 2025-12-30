@@ -740,6 +740,281 @@
 
 // export default withUserAuth(Sidebar);
 
+// import React, { useEffect, useState } from 'react';
+// import {
+//   Drawer,
+//   Box,
+//   List,
+//   Divider,
+//   ListItemButton,
+//   ListItemIcon,
+//   ListItemText,
+//   Collapse,
+//   Button,
+//   Tooltip,
+//   useTheme,
+//   useMediaQuery,
+// } from '@mui/material';
+// import {
+//   Dashboard,
+//   Group,
+//   Engineering,
+//   FormatListBulleted,
+//   Payment,
+//   Campaign,
+//   Build,
+//   Handshake,
+//   Share,
+//   ErrorOutline,
+//   Collections,
+//   EventNote,
+//   HomeRepairService,
+//   Calculate,
+//   Compare,
+//   ExpandLess,
+//   ExpandMore,
+//   Logout,
+//   Notifications,
+// } from '@mui/icons-material';
+// import { useNavigate, useLocation } from 'react-router-dom';
+// import { Images } from '../../assets';
+// import withUserAuth from '../../hoc/withUserAuth';
+
+// const DRAWER_WIDTH = 260;
+// const COLLAPSED_WIDTH = 70;
+
+// interface MenuItem {
+//   title: string;
+//   icon: React.ReactNode;
+//   path?: string;
+//   children?: MenuItem[];
+// }
+
+// const menuItems: MenuItem[] = [
+//   { title: 'Dashboard', icon: <Dashboard />, path: '/home' },
+//   { title: 'Enquiries', icon: <FormatListBulleted />, path: '/enquiries' },
+//   { title: 'Users', icon: <Group />, path: '/customers' },
+//   {
+//     title: 'Technicians',
+//     icon: <Engineering />,
+//     children: [
+//       {
+//         title: 'All Technicians',
+//         icon: <Engineering />,
+//         path: '/technicians',
+//       },
+//     ],
+//   },
+//   { title: 'Bookings', icon: <FormatListBulleted />, path: '/bookings' },
+//   { title: 'Payments', icon: <Payment />, path: '/payments' },
+//   { title: 'Promotions', icon: <Notifications />, path: '/promotions' },
+
+//   {
+//     title: 'Leads',
+//     icon: <Campaign />,
+//     children: [
+//       { title: 'A', icon: <Campaign />, path: '/leads/a' },
+//       { title: 'B', icon: <Campaign />, path: '/leads/b' },
+//       { title: 'C', icon: <Campaign />, path: '/leads/c' },
+//     ],
+//   },
+//   {
+//     title: 'Manage',
+//     icon: <Build />,
+//     children: [
+//       { title: 'Services', icon: <Build />, path: '/manage/services' },
+//       { title: 'Coupons', icon: <Campaign />, path: '/manage/coupons' },
+//       { title: 'Banners', icon: <Collections />, path: '/manage/banners' },
+//       { title: 'Tools', icon: <HomeRepairService />, path: '/manage/tools' },
+//       { title: 'Leaves', icon: <EventNote />, path: '/manage/leaves' },
+//     ],
+//   },
+//   {
+//     title: 'Requests',
+//     icon: <Handshake />,
+//     children: [
+//       { title: 'AMC', icon: <Handshake />, path: '/request/amc' },
+//       {
+//         title: 'Copper Piping',
+//         icon: <Share />,
+//         path: '/request/copperpiping',
+//       },
+//       {
+//         title: 'Free Consultancy',
+//         icon: <Handshake />,
+//         path: '/request/free-consultancy',
+//       },
+//       {
+//         title: 'Sell Old AC',
+//         icon: <Engineering />,
+//         path: '/request/sell-old-ac',
+//       },
+//     ],
+//   },
+//   {
+//     title: 'Utility',
+//     icon: <Build />,
+//     children: [
+//       {
+//         title: 'Error Codes',
+//         icon: <ErrorOutline />,
+//         path: '/manage/brand-errors',
+//       },
+//       {
+//         title: 'Tonnage Calculator',
+//         icon: <Calculate />,
+//         path: '/utility/tonnage-calculator',
+//       },
+//       { title: 'Comparison', icon: <Compare />, path: '/utility/comparison' },
+//     ],
+//   },
+// ];
+
+// const Sidebar: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
+//   const theme = useTheme();
+//   const location = useLocation();
+//   const navigate = useNavigate();
+//   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
+//   const [collapsed, setCollapsed] = useState(false);
+//   const [openMenu, setOpenMenu] = useState<string | null>(null);
+
+//   useEffect(() => {
+//     const parent = menuItems.find((item) =>
+//       item.children?.some((child) =>
+//         location.pathname.startsWith(child.path || '')
+//       )
+//     );
+//     if (parent) {
+//       setOpenMenu(parent.title);
+//     }
+//   }, [location.pathname]);
+
+//   const drawerWidth = collapsed ? COLLAPSED_WIDTH : DRAWER_WIDTH;
+
+//   return (
+//     <Drawer
+//       variant={isMobile ? 'temporary' : 'permanent'}
+//       open
+//       sx={{
+//         width: drawerWidth,
+//         '& .MuiDrawer-paper': {
+//           width: drawerWidth,
+//           backgroundColor: '#181818',
+//           color: '#fff',
+//           overflowX: 'hidden',
+//           transition: 'width 0.3s',
+//         },
+//       }}
+//     >
+//       <Box
+//         onClick={() => setCollapsed(!collapsed)}
+//         sx={{
+//           height: 70,
+//           display: 'flex',
+//           alignItems: 'center',
+//           justifyContent: 'center',
+//           cursor: 'pointer',
+//         }}
+//       >
+//         <img src={Images.ACDOCTORLOGO} alt="AC Doctor" style={{ height: 50 }} />
+//       </Box>
+
+//       <Divider />
+
+//       <List>
+//         {menuItems.map((item) => {
+//           const hasChildren = Boolean(item.children);
+//           const isActive = item.path && location.pathname.startsWith(item.path);
+
+//           return (
+//             <React.Fragment key={item.title}>
+//               <Tooltip title={collapsed ? item.title : ''} placement="right">
+//                 <ListItemButton
+//                   onClick={() =>
+//                     hasChildren
+//                       ? setOpenMenu(openMenu === item.title ? null : item.title)
+//                       : navigate(item.path || '#')
+//                   }
+//                   sx={{
+//                     mx: 1,
+//                     borderRadius: 1,
+//                     backgroundColor: isActive ? '#2a2a2a' : 'transparent',
+//                   }}
+//                 >
+//                   <ListItemIcon sx={{ color: '#E31E25' }}>
+//                     {item.icon}
+//                   </ListItemIcon>
+
+//                   {!collapsed && (
+//                     <>
+//                       <ListItemText primary={item.title} />
+//                       {hasChildren &&
+//                         (openMenu === item.title ? (
+//                           <ExpandLess />
+//                         ) : (
+//                           <ExpandMore />
+//                         ))}
+//                     </>
+//                   )}
+//                 </ListItemButton>
+//               </Tooltip>
+
+//               {hasChildren && !collapsed && (
+//                 <Collapse in={openMenu === item.title}>
+//                   <List>
+//                     {item.children?.map((child) => {
+//                       const childActive = location.pathname === child.path;
+
+//                       return (
+//                         <ListItemButton
+//                           key={child.title}
+//                           onClick={() => navigate(child.path || '#')}
+//                           sx={{
+//                             pl: 4,
+//                             mx: 1,
+//                             borderRadius: 1,
+//                             backgroundColor: childActive
+//                               ? '#2a2a2a'
+//                               : 'transparent',
+//                           }}
+//                         >
+//                           <ListItemIcon sx={{ color: '#E31E25' }}>
+//                             {child.icon}
+//                           </ListItemIcon>
+//                           <ListItemText primary={child.title} />
+//                         </ListItemButton>
+//                       );
+//                     })}
+//                   </List>
+//                 </Collapse>
+//               )}
+//             </React.Fragment>
+//           );
+//         })}
+//       </List>
+
+//       <Divider />
+
+//       <Box sx={{ mt: 'auto', p: 1 }}>
+//         <Button
+//           fullWidth
+//           startIcon={<Logout />}
+//           onClick={onLogout}
+//           sx={{
+//             color: '#fff',
+//             justifyContent: collapsed ? 'center' : 'flex-start',
+//           }}
+//         >
+//           {!collapsed && 'Logout'}
+//         </Button>
+//       </Box>
+//     </Drawer>
+//   );
+// };
+
+// export default withUserAuth(Sidebar);
+
 import React, { useEffect, useState } from 'react';
 import {
   Drawer,
@@ -775,6 +1050,9 @@ import {
   ExpandMore,
   Logout,
   Notifications,
+  BarChart,
+  Category,
+  ShoppingBag,
 } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Images } from '../../assets';
@@ -810,8 +1088,12 @@ const menuItems: MenuItem[] = [
   { title: 'Promotions', icon: <Notifications />, path: '/promotions' },
   {
     title: 'Leads',
-    icon: <Campaign />,
-    path: '/leads',
+    icon: <BarChart />,
+    children: [
+      { title: 'A', icon: <Campaign />, path: '/leads/a' },
+      { title: 'B', icon: <Campaign />, path: '/leads/b' },
+      { title: 'C', icon: <Campaign />, path: '/leads/c' },
+    ],
   },
   {
     title: 'Manage',
@@ -822,13 +1104,18 @@ const menuItems: MenuItem[] = [
       { title: 'Banners', icon: <Collections />, path: '/manage/banners' },
       { title: 'Tools', icon: <HomeRepairService />, path: '/manage/tools' },
       { title: 'Leaves', icon: <EventNote />, path: '/manage/leaves' },
+      {
+        title: 'Brand Errors',
+        icon: <ErrorOutline />,
+        path: '/manage/brand-errors',
+      },
     ],
   },
   {
     title: 'Requests',
     icon: <Handshake />,
     children: [
-      { title: 'AMC', icon: <Handshake />, path: '/request/amc' },
+      { title: 'AMC', icon: <Handshake />, path: '/request/AMC' },
       {
         title: 'Copper Piping',
         icon: <Share />,
@@ -841,19 +1128,19 @@ const menuItems: MenuItem[] = [
       },
       {
         title: 'Sell Old AC',
-        icon: <Engineering />,
+        icon: <ShoppingBag />,
         path: '/request/sell-old-ac',
       },
     ],
   },
   {
     title: 'Utility',
-    icon: <Build />,
+    icon: <Category />,
     children: [
       {
         title: 'Error Codes',
         icon: <ErrorOutline />,
-        path: '/manage/brand-errors',
+        path: '/utility/error-codes',
       },
       {
         title: 'Tonnage Calculator',
@@ -875,11 +1162,16 @@ const Sidebar: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
 
   useEffect(() => {
-    const parent = menuItems.find((item) =>
-      item.children?.some((child) =>
-        location.pathname.startsWith(child.path || '')
-      )
-    );
+    // Find active parent menu based on current location
+    const parent = menuItems.find((item) => {
+      if (item.path && location.pathname.startsWith(item.path)) return true;
+      if (item.children) {
+        return item.children.some(
+          (child) => child.path && location.pathname.startsWith(child.path)
+        );
+      }
+      return false;
+    });
     if (parent) {
       setOpenMenu(parent.title);
     }
@@ -935,6 +1227,9 @@ const Sidebar: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
                     mx: 1,
                     borderRadius: 1,
                     backgroundColor: isActive ? '#2a2a2a' : 'transparent',
+                    '&:hover': {
+                      backgroundColor: '#2a2a2a',
+                    },
                   }}
                 >
                   <ListItemIcon sx={{ color: '#E31E25' }}>
@@ -956,7 +1251,11 @@ const Sidebar: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
               </Tooltip>
 
               {hasChildren && !collapsed && (
-                <Collapse in={openMenu === item.title}>
+                <Collapse
+                  in={openMenu === item.title}
+                  timeout="auto"
+                  unmountOnExit
+                >
                   <List>
                     {item.children?.map((child) => {
                       const childActive = location.pathname === child.path;
@@ -972,6 +1271,9 @@ const Sidebar: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
                             backgroundColor: childActive
                               ? '#2a2a2a'
                               : 'transparent',
+                            '&:hover': {
+                              backgroundColor: '#2a2a2a',
+                            },
                           }}
                         >
                           <ListItemIcon sx={{ color: '#E31E25' }}>
@@ -999,6 +1301,9 @@ const Sidebar: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
           sx={{
             color: '#fff',
             justifyContent: collapsed ? 'center' : 'flex-start',
+            '&:hover': {
+              backgroundColor: '#2a2a2a',
+            },
           }}
         >
           {!collapsed && 'Logout'}
